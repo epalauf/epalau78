@@ -5,15 +5,12 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 
 const sections = [
-  { titleKey: "sectionGalleryTitle", bodyKey: "sectionGalleryBody", href: "/gallery" },
   { titleKey: "sectionCreateTitle", bodyKey: "sectionCreateBody", href: "/create" },
   { titleKey: "sectionShareTitle", bodyKey: "sectionShareBody", href: "/register" },
 ] as const;
 
 const audiences = [
   { icon: "🌿", titleKey: "audienceNatureTitle", bodyKey: "audienceNatureBody", href: "/create" },
-  { icon: "🎨", titleKey: "audienceArtTitle", bodyKey: "audienceArtBody", href: "/gallery" },
-  { icon: "📷", titleKey: "audiencePhotoTitle", bodyKey: "audiencePhotoBody", href: "/gallery" },
 ] as const;
 
 export default function LandingSections() {

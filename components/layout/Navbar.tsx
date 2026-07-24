@@ -7,7 +7,6 @@ import { useUser } from "@/lib/supabase/useUser";
 import LanguageSwitcher from "./LanguageSwitcher";
 
 const links = [
-  { href: "/gallery", key: "gallery" },
   { href: "/create", key: "create" },
   { href: "/explore", key: "explore" },
 ] as const;

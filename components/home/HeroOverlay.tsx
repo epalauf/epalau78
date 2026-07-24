@@ -72,12 +72,6 @@ export default function HeroOverlay({
         >
           {t("ctaCreate")}
         </Link>
-        <Link
-          href="/gallery"
-          className="seed-pill glass-leaf glass-leaf-flip px-6 py-3 font-semibold text-fir transition-transform hover:scale-105"
-        >
-          {t("ctaGallery")}
-        </Link>
       </motion.div>
 
       <motion.div

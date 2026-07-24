@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useEditorStore } from "@/stores/editorStore";
 import { useUser } from "@/lib/supabase/useUser";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -11,12 +12,14 @@ import AssetPalette from "./AssetPalette";
 import Inspector from "./Inspector";
 import SaveControls from "./SaveControls";
 import EnvironmentPanel from "./EnvironmentPanel";
-import MyImagesPanel from "./MyImagesPanel";
+import ImageLibraryModal from "./ImageLibraryModal";
 
 export default function Editor() {
   const searchParams = useSearchParams();
   const editId = searchParams.get("edit");
   const { user, loading, supabase } = useUser();
+  const t = useTranslations("editor.images");
+  const [imagesOpen, setImagesOpen] = useState(false);
 
   useEffect(() => {
     const store = useEditorStore.getState();
@@ -56,7 +59,12 @@ export default function Editor() {
         <div className="flex flex-wrap items-start justify-between gap-2 px-4 pt-20">
           <div className="flex flex-col items-start gap-2">
             <EnvironmentPanel />
-            <MyImagesPanel />
+            <button
+              onClick={() => setImagesOpen(true)}
+              className="pointer-events-auto glass-leaf seed-pill px-4 py-2 text-sm font-medium text-fir-soft transition-colors"
+            >
+              🖼️ {t("title")}
+            </button>
           </div>
           <SaveControls />
         </div>
@@ -67,6 +75,8 @@ export default function Editor() {
           <Inspector />
         </div>
       </div>
+
+      {imagesOpen && <ImageLibraryModal onClose={() => setImagesOpen(false)} />}
     </div>
   );
 }
