@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useTranslations, useFormatter, useNow } from "next-intl";
+import { useTranslations, useFormatter, useNow, useLocale } from "next-intl";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link } from "@/i18n/navigation";
 import { useUser } from "@/lib/supabase/useUser";
@@ -44,6 +44,24 @@ export default function SpaceSocial({
   const [note, setNote] = useState("");
   const [posting, setPosting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [copied, setCopied] = useState<"link" | "embed" | null>(null);
+  const locale = useLocale();
+
+  async function copy(kind: "link" | "embed") {
+    const origin = window.location.origin;
+    const text =
+      kind === "link"
+        ? `${origin}/${locale}/space/${creationId}`
+        : `<iframe src="${origin}/embed/${creationId}?lang=${locale}" width="100%" height="480" style="border:0;border-radius:16px" allow="fullscreen" loading="lazy" title="Natura78 space"></iframe>`;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(kind);
+      setTimeout(() => setCopied(null), 2000);
+    } catch {
+      setCopied(null);
+    }
+  }
 
   // Count one visit per browser session per space
   useEffect(() => {
@@ -270,6 +288,34 @@ export default function SpaceSocial({
           <span aria-hidden>👣</span>
           {format.number(initialVisits)}
         </span>
+        {isPublic && (
+          <div className="relative">
+            <button
+              onClick={() => setShareOpen(!shareOpen)}
+              aria-expanded={shareOpen}
+              className={pill}
+            >
+              <span aria-hidden>🔗</span>
+              {t("share")}
+            </button>
+            {shareOpen && (
+              <div className="glass-leaf absolute top-full left-0 z-20 mt-2 flex w-56 flex-col gap-1.5 p-2">
+                <button
+                  onClick={() => copy("link")}
+                  className="seed-pill px-3 py-2 text-left text-sm font-semibold text-fir hover:bg-mist-deep"
+                >
+                  {copied === "link" ? `✓ ${t("copied")}` : `🔗 ${t("copyLink")}`}
+                </button>
+                <button
+                  onClick={() => copy("embed")}
+                  className="seed-pill px-3 py-2 text-left text-sm font-semibold text-fir hover:bg-mist-deep"
+                >
+                  {copied === "embed" ? `✓ ${t("copied")}` : `</> ${t("copyEmbed")}`}
+                </button>
+              </div>
+            )}
+          </div>
+        )}
         <button
           onClick={() => {
             const next = !open;

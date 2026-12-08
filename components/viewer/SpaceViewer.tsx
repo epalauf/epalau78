@@ -28,6 +28,8 @@ type SpaceViewerProps = {
   author?: string;
   /** Likes / visits / guestbook bar, hidden while walking or focused */
   social?: ReactNode;
+  /** Inside an iframe embed: no site navbar above, so overlays hug the top */
+  embedded?: boolean;
 };
 
 type ViewMode = "orbit" | "walk";
@@ -100,6 +102,7 @@ export default function SpaceViewer({
   title,
   author,
   social,
+  embedded = false,
 }: Readonly<SpaceViewerProps>) {
   const t = useTranslations("viewer");
   const [mode, setMode] = useState<ViewMode>("orbit");
@@ -212,7 +215,7 @@ export default function SpaceViewer({
       </Canvas>
 
       {!focused && !walkLocked && (social || visitors.length > 0) && (
-        <div className="pointer-events-none absolute top-24 left-4 z-10 flex flex-col items-start gap-2">
+        <div className={`pointer-events-none absolute left-4 z-10 flex flex-col items-start gap-2 ${embedded ? "top-4" : "top-24"}`}>
           {visitors.length > 0 && (
             <p
               className="seed-pill glass-leaf flex items-center gap-2 px-3.5 py-1.5 text-sm font-semibold text-fir"

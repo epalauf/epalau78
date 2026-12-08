@@ -167,7 +167,11 @@
       "loading": "Loading notes…",
       "empty": "No notes yet — be the first to sign.",
       "someone": "A wanderer",
-      "delete": "Delete"
+      "delete": "Delete",
+      "share": "Share",
+      "copyLink": "Copy link",
+      "copyEmbed": "Copy embed code",
+      "copied": "Copied!"
     },
     "share": {
       "description": "A living 3D space on Natura78.",

@@ -167,7 +167,11 @@
       "loading": "Cargando notas…",
       "empty": "Aún no hay notas — sé el primero en firmar.",
       "someone": "Un viajero",
-      "delete": "Eliminar"
+      "delete": "Eliminar",
+      "share": "Compartir",
+      "copyLink": "Copiar enlace",
+      "copyEmbed": "Copiar código para insertar",
+      "copied": "¡Copiado!"
     },
     "share": {
       "description": "Un espacio 3D vivo en Natura78.",
