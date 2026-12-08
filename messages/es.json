@@ -168,6 +168,29 @@
         "space": "Espacio",
         "go": "Ir a"
       }
+    },
+    "ai": {
+      "open": "Crear con IA",
+      "title": "Haz crecer un mundo con palabras",
+      "subtitle": "Describe un lugar y Claude lo plantará por ti.",
+      "signIn": "Inicia sesión para crear con IA",
+      "placeholder": "Un bosque de pinos con niebla alrededor de un estanque al atardecer…",
+      "example1": "Un bosque de pinos con niebla junto a un estanque al anochecer",
+      "example2": "Un prado soleado con flores silvestres y mariposas",
+      "example3": "Una plaza de pueblo nevada de noche",
+      "generate": "Generar mundo",
+      "working": "Haciendo crecer tu mundo…",
+      "patience": "Suele tardar entre 20 y 60 segundos.",
+      "confirmReplace": "¿Reemplazar tu escena actual?",
+      "errors": {
+        "not_configured": "La creación con IA aún no está configurada en este servidor.",
+        "unauthorized": "Vuelve a iniciar sesión para usar la creación con IA.",
+        "rate_limited": "Has creado muchos mundos esta hora — inténtalo un poco más tarde.",
+        "refused": "Esa petición no se pudo convertir en un mundo. Prueba a describirlo de otra forma.",
+        "invalid": "El mundo no salió bien. Inténtalo de nuevo.",
+        "busy": "La IA está ocupada ahora. Inténtalo en un minuto.",
+        "failed": "Algo salió mal. Inténtalo de nuevo."
+      }
     }
   },
   "gallery": {

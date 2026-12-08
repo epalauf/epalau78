@@ -12,6 +12,7 @@ import AssetPalette from "./AssetPalette";
 import Inspector from "./Inspector";
 import SaveControls from "./SaveControls";
 import CommandPalette from "./CommandPalette";
+import AiScenePanel from "./AiScenePanel";
 import EnvironmentPanel from "./EnvironmentPanel";
 import ImageLibraryModal from "./ImageLibraryModal";
 
@@ -69,6 +70,7 @@ export default function Editor() {
           </div>
           <div className="flex flex-col items-end gap-2">
             <SaveControls />
+            <AiScenePanel />
             <CommandPalette />
           </div>
         </div>
