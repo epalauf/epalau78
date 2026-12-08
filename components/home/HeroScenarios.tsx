@@ -16,6 +16,7 @@ import {
 import type { Sky as SkyImpl } from "three-stdlib";
 import { useHeroStore } from "@/stores/heroStore";
 import { mulberry32, pick } from "@/lib/random";
+import DioramaBase from "@/components/three/DioramaBase";
 import PineTree from "@/components/three/nature/PineTree";
 import Rock from "@/components/three/nature/Rock";
 import Flower from "@/components/three/nature/Flower";
@@ -78,12 +79,18 @@ function setSunPosition(elevDeg: number, out: Vector3) {
   );
 }
 
+/** Just past the farthest scenery (~30), so the island edge shows at the horizon */
+const HERO_GROUND_RADIUS = 34;
+
 function Ground({ color }: Readonly<{ color: string }>) {
   return (
-    <mesh rotation={[-Math.PI / 2, 0, 0]}>
-      <circleGeometry args={[45, 48]} />
-      <meshStandardMaterial color={color} />
-    </mesh>
+    <>
+      <mesh rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[HERO_GROUND_RADIUS, 48]} />
+        <meshStandardMaterial color={color} />
+      </mesh>
+      <DioramaBase radius={HERO_GROUND_RADIUS} groundColor={color} />
+    </>
   );
 }
 
@@ -527,7 +534,7 @@ export default function HeroScenarios() {
 
   return (
     <>
-      <fog ref={fog} attach="fog" args={["#dcebd2", 20, 60]} />
+      <fog ref={fog} attach="fog" args={["#dcebd2", 28, 95]} />
       <Sky ref={sky} sunPosition={[6, 1.4, -8]} turbidity={6} rayleigh={1.6} />
       <ambientLight ref={ambLight} intensity={0.75} color="#fff8e7" />
       <directionalLight ref={dirLight} position={[6, 8, -4]} intensity={1.4} color="#ffe9b8" />

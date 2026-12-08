@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import { useTranslations } from "next-intl";
@@ -9,6 +9,7 @@ import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import type { SceneData, SceneObject } from "@/lib/scene";
 import { GROUND_RADIUS } from "@/lib/scene";
 import LivingEnvironment from "@/components/three/LivingEnvironment";
+import DioramaBase from "@/components/three/DioramaBase";
 import { useIsTouch } from "@/lib/useIsTouch";
 import AssetInstances, {
   ARTWORK_ASSETS,
@@ -20,6 +21,8 @@ type SpaceViewerProps = {
   scene: SceneData;
   title: string;
   author?: string;
+  /** Likes / visits / guestbook bar, hidden while walking or focused */
+  social?: ReactNode;
 };
 
 type ViewMode = "orbit" | "walk";
@@ -49,10 +52,48 @@ function FocusRig({ target }: Readonly<{ target: SceneObject }>) {
   return null;
 }
 
+const VIEW_START = new Vector3(34, 24, 44);
+const VIEW_HOME = new Vector3(12, 8, 16);
+const INTRO_SECONDS = 3.2;
+
+/**
+ * Opens on the whole floating island, then glides in to the usual view.
+ * Any pointer or wheel input hands control to the visitor immediately.
+ */
+function IntroFlight() {
+  const elapsed = useRef(0);
+  const done = useRef(false);
+
+  useEffect(() => {
+    const stop = () => {
+      done.current = true;
+    };
+    window.addEventListener("pointerdown", stop, { once: true });
+    window.addEventListener("wheel", stop, { once: true });
+    return () => {
+      window.removeEventListener("pointerdown", stop);
+      window.removeEventListener("wheel", stop);
+    };
+  }, []);
+
+  useFrame(({ camera }, delta) => {
+    if (done.current) return;
+    elapsed.current += delta;
+    const k = Math.min(1, elapsed.current / INTRO_SECONDS);
+    // easeInOutCubic
+    const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    camera.position.lerpVectors(VIEW_START, VIEW_HOME, e);
+    if (k >= 1) done.current = true;
+  });
+
+  return null;
+}
+
 export default function SpaceViewer({
   scene,
   title,
   author,
+  social,
 }: Readonly<SpaceViewerProps>) {
   const t = useTranslations("viewer");
   const [mode, setMode] = useState<ViewMode>("orbit");
@@ -103,7 +144,7 @@ export default function SpaceViewer({
   return (
     <div className="relative h-screen w-full overflow-hidden">
       <Canvas
-        camera={{ position: [12, 8, 16], fov: 45 }}
+        camera={{ position: VIEW_START.toArray(), fov: 45 }}
         dpr={[1, 1.75]}
         performance={{ min: 0.5 }}
         className="!absolute inset-0"
@@ -114,6 +155,10 @@ export default function SpaceViewer({
           <circleGeometry args={[GROUND_RADIUS, 48]} />
           <meshStandardMaterial color={scene.terrain.groundColor} />
         </mesh>
+        <DioramaBase
+          radius={GROUND_RADIUS}
+          groundColor={scene.terrain.groundColor}
+        />
 
         <AssetInstances
           objects={scene.objects}
@@ -122,6 +167,8 @@ export default function SpaceViewer({
             activeMode === "orbit" && !focused ? focusArtwork : undefined
           }
         />
+
+        <IntroFlight />
 
         {activeMode === "orbit" && (
           <OrbitControls
@@ -149,6 +196,12 @@ export default function SpaceViewer({
 
         {focused && <FocusRig target={focused} />}
       </Canvas>
+
+      {social && !focused && !walkLocked && (
+        <div className="pointer-events-none absolute top-24 left-4 z-10">
+          {social}
+        </div>
+      )}
 
       {/* Mode toggle */}
       {!focused && !isTouch && (

@@ -7,6 +7,13 @@ export function userImagePublicUrl(path: string): string {
   return `${supabaseUrl}/storage/v1/object/public/${USER_IMAGES_BUCKET}/${path}`;
 }
 
+const THUMBNAIL_PREFIX = `${supabaseUrl}/storage/v1/object/public/thumbnails/`;
+
+/** thumbnail_url is user-writable, so only trust images from our own bucket. */
+export function isOwnThumbnailUrl(url: string | null | undefined): url is string {
+  return Boolean(supabaseUrl && url?.startsWith(THUMBNAIL_PREFIX));
+}
+
 const MAX_DIMENSION = 1600;
 const QUALITY = 0.85;
 

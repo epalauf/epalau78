@@ -24,7 +24,8 @@
     "sectionShareBody": "Join Natura78 to save your spaces, return to them anytime, and open them to other wanderers.",
     "audiencesTitle": "Made for wanderers",
     "audienceNatureTitle": "Nature lovers",
-    "audienceNatureBody": "Plant forests, set the wind, wake butterflies and fireflies — grow a living 3D world that's yours."
+    "audienceNatureBody": "Plant forests, set the wind, wake butterflies and fireflies — grow a living 3D world that's yours.",
+    "ctaExplore": "Explore spaces"
   },
   "footer": {
     "tagline": "A living corner of the internet — for nature, art and photography.",
@@ -138,14 +139,40 @@
     "walkHint": "Click to look around · WASD or arrows to walk · Esc to release",
     "interactHint": "Press E to view this piece",
     "closeFocus": "Step back",
-    "untitled": "Untitled piece"
+    "untitled": "Untitled piece",
+    "social": {
+      "like": "Like this space",
+      "unlike": "Remove like",
+      "visits": "Visits",
+      "guestbook": "Guestbook",
+      "close": "Close guestbook",
+      "placeholder": "Leave a note for the creator…",
+      "sign": "Sign",
+      "posting": "Signing…",
+      "postError": "Couldn't post your note. Try again.",
+      "signInToSign": "Sign in to leave a note",
+      "loading": "Loading notes…",
+      "empty": "No notes yet — be the first to sign.",
+      "someone": "A wanderer",
+      "delete": "Delete"
+    },
+    "share": {
+      "description": "A living 3D space on Natura78.",
+      "descriptionBy": "A living 3D space by {author} on Natura78."
+    }
   },
   "explore": {
     "title": "Explore spaces",
     "subtitle": "Wander through worlds other people have made.",
     "emptyTitle": "No public spaces yet",
     "emptyBody": "Be the first — grow a space and open it to everyone.",
-    "emptyCta": "Start creating"
+    "emptyCta": "Start creating",
+    "sortLabel": "Sort spaces",
+    "sort": {
+      "recent": "Recent",
+      "loved": "Most loved",
+      "visited": "Most visited"
+    }
   },
   "profile": {
     "title": "Your profile",

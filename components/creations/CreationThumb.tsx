@@ -1,8 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
-import { supabaseUrl } from "@/lib/supabase/config";
-
-/** thumbnail_url is user-writable, so only render images from our own bucket. */
-const THUMBNAIL_PREFIX = `${supabaseUrl}/storage/v1/object/public/thumbnails/`;
+import { isOwnThumbnailUrl } from "@/lib/images";
 
 /** Card image for a creation; falls back to a generated gradient. */
 export default function CreationThumb({
@@ -10,7 +7,7 @@ export default function CreationThumb({
   title,
   seed,
 }: Readonly<{ thumbnailUrl: string | null; title: string; seed: string }>) {
-  if (supabaseUrl && thumbnailUrl?.startsWith(THUMBNAIL_PREFIX)) {
+  if (isOwnThumbnailUrl(thumbnailUrl)) {
     return (
       <img
         src={thumbnailUrl}
