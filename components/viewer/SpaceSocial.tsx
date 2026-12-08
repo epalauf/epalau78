@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useTranslations, useFormatter } from "next-intl";
+import { useTranslations, useFormatter, useNow } from "next-intl";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link } from "@/i18n/navigation";
 import { useUser } from "@/lib/supabase/useUser";
@@ -33,6 +33,8 @@ export default function SpaceSocial({
 }: Readonly<SpaceSocialProps>) {
   const t = useTranslations("viewer.social");
   const format = useFormatter();
+  // Explicit clock for relative times, refreshed every minute
+  const now = useNow({ updateInterval: 60_000 });
   const { user, supabase } = useUser();
   const [likes, setLikes] = useState(initialLikes);
   const [liked, setLiked] = useState(false);
@@ -216,7 +218,7 @@ export default function SpaceSocial({
                         {entry.profiles?.username ?? t("someone")}
                       </span>
                       <span className="text-[11px] text-fir-soft">
-                        {format.relativeTime(new Date(entry.created_at))}
+                        {format.relativeTime(new Date(entry.created_at), now)}
                       </span>
                     </div>
                     <p className="mt-0.5 text-sm whitespace-pre-line break-words text-fir">
@@ -226,7 +228,7 @@ export default function SpaceSocial({
                       (user.id === entry.user_id || user.id === ownerId) && (
                         <button
                           onClick={() => deleteNote(entry.id)}
-                          className="mt-1 hidden text-[11px] font-medium text-red-800/80 group-hover:block"
+                          className="mt-1 text-[11px] font-medium text-red-800/80 [@media(hover:hover)]:hidden [@media(hover:hover)]:group-focus-within:block [@media(hover:hover)]:group-hover:block"
                         >
                           {t("delete")}
                         </button>
