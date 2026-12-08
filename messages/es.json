@@ -216,6 +216,22 @@
       "play": "Reproducir visita",
       "pause": "Pausar visita",
       "end": "Terminar visita"
+    },
+    "video": {
+      "button": "Video",
+      "title": "Video de sobrevuelo",
+      "intro": "Un vuelo cinematográfico de {seconds} segundos sobre tu isla, listo para Reels, TikTok o donde quieras. Elige un formato:",
+      "formats": {
+        "landscape": "Horizontal",
+        "vertical": "Vertical"
+      },
+      "preparing": "Cargando la escena…",
+      "recording": "Filmando tu sobrevuelo…",
+      "keepTabOpen": "Mantén esta pestaña abierta y visible mientras graba.",
+      "download": "Descargar {ext}",
+      "again": "Grabar otro",
+      "unsupported": "Tu navegador no puede grabar video. Prueba con la última versión de Chrome, Edge o Firefox.",
+      "close": "Cerrar"
     }
   },
   "explore": {

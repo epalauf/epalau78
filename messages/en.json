@@ -216,6 +216,22 @@
       "play": "Play tour",
       "pause": "Pause tour",
       "end": "End tour"
+    },
+    "video": {
+      "button": "Video",
+      "title": "Flythrough video",
+      "intro": "A {seconds}-second cinematic flight over your island, ready for Reels, TikTok or anywhere. Pick a format:",
+      "formats": {
+        "landscape": "Landscape",
+        "vertical": "Vertical"
+      },
+      "preparing": "Loading the scene…",
+      "recording": "Filming your flythrough…",
+      "keepTabOpen": "Keep this tab open and visible while it records.",
+      "download": "Download {ext}",
+      "again": "Record another",
+      "unsupported": "Your browser can't record video. Try the latest Chrome, Edge or Firefox.",
+      "close": "Close"
     }
   },
   "explore": {

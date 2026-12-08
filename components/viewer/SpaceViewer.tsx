@@ -7,14 +7,10 @@ import { useTranslations } from "next-intl";
 import { Vector3 } from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import type { SceneData, SceneObject } from "@/lib/scene";
-import { GROUND_RADIUS } from "@/lib/scene";
-import LivingEnvironment from "@/components/three/LivingEnvironment";
-import DioramaBase from "@/components/three/DioramaBase";
-import { seasonGround } from "@/lib/season";
 import { useIsTouch } from "@/lib/useIsTouch";
-import AssetInstances, {
-  ARTWORK_ASSETS,
-} from "@/components/three/AssetInstances";
+import { ARTWORK_ASSETS } from "@/components/three/AssetInstances";
+import IslandScene from "@/components/three/IslandScene";
+import FlythroughStudio from "./FlythroughStudio";
 import WalkControls from "./WalkControls";
 import { LiveVisitors, PoseBroadcaster } from "./LiveVisitors";
 import { useSpacePresence } from "@/hooks/useSpacePresence";
@@ -111,6 +107,7 @@ export default function SpaceViewer({
   const [nearId, setNearId] = useState<string | null>(null);
   const [walkLocked, setWalkLocked] = useState(false);
   /** Guided tour through the artworks: current stop and autoplay */
+  const [videoOpen, setVideoOpen] = useState(false);
   const [tour, setTour] = useState<{ index: number; playing: boolean } | null>(null);
   const orbitRef = useRef<OrbitControlsImpl | null>(null);
   // Walk mode needs pointer lock + keyboard — not available on touch devices
@@ -192,23 +189,8 @@ export default function SpaceViewer({
         performance={{ min: 0.5 }}
         className="!absolute inset-0"
       >
-        <LivingEnvironment environment={scene.environment} />
-
-        <mesh rotation={[-Math.PI / 2, 0, 0]}>
-          <circleGeometry args={[GROUND_RADIUS, 48]} />
-          <meshStandardMaterial
-            color={seasonGround(scene.terrain.groundColor, scene.environment.season)}
-          />
-        </mesh>
-        <DioramaBase
-          radius={GROUND_RADIUS}
-          groundColor={scene.terrain.groundColor}
-        />
-
-        <AssetInstances
-          objects={scene.objects}
-          windStrength={scene.environment.windStrength}
-          season={scene.environment.season}
+        <IslandScene
+          scene={scene}
           onArtClick={
             activeMode === "orbit" && !focused ? focusArtwork : undefined
           }
@@ -267,6 +249,14 @@ export default function SpaceViewer({
       {/* Tour + mode toggle */}
       {!focused && !walkLocked && (
         <div className="absolute right-4 bottom-6 flex flex-col items-end gap-2">
+          {!embedded && (
+            <button
+              onClick={() => setVideoOpen(true)}
+              className="seed-pill glass-leaf px-4 py-2 text-sm font-semibold text-fir transition-transform hover:scale-105"
+            >
+              🎬 {t("video.button")}
+            </button>
+          )}
           {focusables.length >= 2 && (
             <button
               onClick={() => goToStop(0, true)}
@@ -393,6 +383,13 @@ export default function SpaceViewer({
           )
         )}
       </div>
+      {videoOpen && (
+        <FlythroughStudio
+          scene={scene}
+          title={title}
+          onClose={() => setVideoOpen(false)}
+        />
+      )}
     </div>
   );
 }
