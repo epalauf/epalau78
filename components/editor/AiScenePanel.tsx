@@ -4,33 +4,27 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEditorStore } from "@/stores/editorStore";
-import { useUser } from "@/lib/supabase/useUser";
-import { Link } from "@/i18n/navigation";
 import type { SceneData } from "@/lib/scene";
 
 const EXAMPLE_KEYS = ["example1", "example2", "example3"] as const;
 const MAX_CHARS = 400;
 
-type ErrorCode =
-  | "not_configured"
-  | "unauthorized"
-  | "rate_limited"
-  | "refused"
-  | "invalid"
-  | "busy"
-  | "failed";
+/** Why the free recipe grew the world instead of the AI (shown after success). */
+type Notice = "sign_in_for_ai" | "ai_limit" | "ai_unavailable";
 
 /**
- * "Create with AI": describe a world in a sentence and Claude grows it.
- * The result loads as a new, unsaved space (never overwrites a saved one).
+ * "Create with AI": describe a world in a sentence and it grows. Uses the
+ * configured AI (Gemini free tier / Claude) for signed-in users, and the
+ * free recipe generator otherwise or as a fallback. The result loads as a
+ * new, unsaved space (never overwrites a saved one).
  */
 export default function AiScenePanel() {
   const t = useTranslations("editor.ai");
-  const { user } = useUser();
   const [open, setOpen] = useState(false);
   const [prompt, setPrompt] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<ErrorCode | null>(null);
+  const [error, setError] = useState(false);
+  const [notice, setNotice] = useState<Notice | null>(null);
   const [confirmReplace, setConfirmReplace] = useState(false);
   const hasObjects = useEditorStore((s) => s.objects.length > 0);
 
@@ -50,7 +44,8 @@ export default function AiScenePanel() {
     }
     setConfirmReplace(false);
     setBusy(true);
-    setError(null);
+    setError(false);
+    setNotice(null);
     try {
       const res = await fetch("/api/generate-scene", {
         method: "POST",
@@ -60,17 +55,19 @@ export default function AiScenePanel() {
       const body = (await res.json().catch(() => ({}))) as {
         scene?: SceneData;
         title?: string;
-        error?: ErrorCode;
+        notice?: Notice | null;
       };
       if (!res.ok || !body.scene) {
-        setError(body.error ?? "failed");
+        setError(true);
         return;
       }
       useEditorStore.getState().loadScene(body.scene, null, body.title ?? "");
-      setOpen(false);
       setPrompt("");
+      // Keep the panel open only to explain a recipe fallback
+      if (body.notice) setNotice(body.notice);
+      else setOpen(false);
     } catch {
-      setError("failed");
+      setError(true);
     } finally {
       setBusy(false);
     }
@@ -102,14 +99,7 @@ export default function AiScenePanel() {
               <p className="text-xs text-fir-soft">{t("subtitle")}</p>
             </div>
 
-            {!user ? (
-              <p className="text-sm text-fir-soft">
-                <Link href="/login" className="font-semibold text-moss underline">
-                  {t("signIn")}
-                </Link>
-              </p>
-            ) : (
-              <>
+            <>
                 <textarea
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value.slice(0, MAX_CHARS))}
@@ -157,11 +147,15 @@ export default function AiScenePanel() {
                 {busy && <p className="text-center text-xs text-fir-soft">{t("patience")}</p>}
                 {error && (
                   <p role="alert" className="text-xs font-medium text-red-700">
-                    {t(`errors.${error}`)}
+                    {t("error")}
+                  </p>
+                )}
+                {notice && (
+                  <p role="status" className="rounded-xl bg-white/60 px-3 py-2 text-xs text-fir-soft">
+                    🌱 {t(`notices.${notice}`)}
                   </p>
                 )}
               </>
-            )}
           </motion.section>
         )}
       </AnimatePresence>

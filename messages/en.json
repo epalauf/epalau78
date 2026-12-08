@@ -172,24 +172,20 @@
     "ai": {
       "open": "Create with AI",
       "title": "Grow a world from words",
-      "subtitle": "Describe a place and Claude will plant it for you.",
-      "signIn": "Sign in to create with AI",
+      "subtitle": "Describe a place and watch it grow.",
       "placeholder": "A misty pine forest around a quiet pond at dusk…",
       "example1": "A misty pine forest around a pond at dusk",
       "example2": "A sunny meadow with wildflowers and butterflies",
       "example3": "A snowy village square at night",
       "generate": "Generate world",
       "working": "Growing your world…",
-      "patience": "This usually takes 20–60 seconds.",
+      "patience": "A few seconds with the free recipe, up to a minute with AI.",
       "confirmReplace": "Replace your current scene?",
-      "errors": {
-        "not_configured": "AI creation isn't set up on this server yet.",
-        "unauthorized": "Please sign in again to use AI creation.",
-        "rate_limited": "You've grown a lot of worlds this hour — try again a bit later.",
-        "refused": "That request couldn't be turned into a world. Try describing it differently.",
-        "invalid": "The world didn't come out right. Please try again.",
-        "busy": "The AI is busy right now. Try again in a minute.",
-        "failed": "Something went wrong. Please try again."
+      "error": "Something went wrong. Please try again.",
+      "notices": {
+        "sign_in_for_ai": "Grown with the free recipe. Sign in to let AI design your next world.",
+        "ai_limit": "Grown with the free recipe — you've used this hour's AI worlds.",
+        "ai_unavailable": "The AI was busy, so we grew it with the free recipe."
       }
     }
   },

@@ -1,7 +1,3 @@
-import "server-only";
-
-import Anthropic from "@anthropic-ai/sdk";
-import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 import {
   ASSET_IDS,
@@ -29,7 +25,7 @@ const MAX_GENERATED_OBJECTS = 90;
  * The shape Claude must return. Structured outputs guarantee this shape;
  * numeric ranges aren't enforceable by the API, so parseSceneData clamps them.
  */
-const GeneratedScene = z.object({
+export const GeneratedScene = z.object({
   title: z.string().describe("Short evocative title, max 60 characters, in the user's language"),
   timeOfDay: z.number().describe("0.03 night, 0.27 dawn, 0.5 noon, 0.76 sunset"),
   windStrength: z.number().describe("0 calm to 1.6 stormy"),
@@ -59,7 +55,7 @@ const GeneratedScene = z.object({
  * prompt-cached (it only caches once it passes the model's minimum prefix
  * size; below that the cache_control marker is simply ignored).
  */
-const SYSTEM_PROMPT = `You design small 3D nature worlds for Natura78, a web app where each world is a round floating island.
+export const SYSTEM_PROMPT = `You design small 3D nature worlds for Natura78, a web app where each world is a round floating island.
 
 THE WORLD
 - The ground is a disc of radius 28 centered at (x=0, z=0). Place every object with x and z inside radius 25 (x² + z² ≤ 625).
@@ -85,33 +81,12 @@ GOOD WORLDS
 
 Write the title in the same language as the user's request.`;
 
-export type GenerateResult =
-  | { ok: true; scene: SceneData; title: string }
-  | { ok: false; reason: "refused" | "invalid" };
+export type GeneratedSceneOutput = z.infer<typeof GeneratedScene>;
 
-export async function generateScene(
-  client: Anthropic,
-  prompt: string,
-): Promise<GenerateResult> {
-  const response = await client.beta.messages.parse({
-    model: "claude-opus-5-5",
-    max_tokens: 16000,
-    // Thinking stays adaptive (the default); medium effort balances quality and wait time
-    output_config: {
-      effort: "medium",
-      format: betaZodOutputFormat(GeneratedScene),
-    },
-    // If the model declines, the API retries on a fallback model within the same call
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
-    system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
-    messages: [{ role: "user", content: prompt }],
-  });
+export type SceneResult = { scene: SceneData; title: string };
 
-  if (response.stop_reason === "refusal") return { ok: false, reason: "refused" };
-  const out = response.parsed_output;
-  if (!out || response.stop_reason === "max_tokens") return { ok: false, reason: "invalid" };
-
+/** Turns any provider's output into a safe SceneData (or null if unusable). */
+export function toSceneResult(out: GeneratedSceneOutput): SceneResult | null {
   const objects = out.objects.slice(0, Math.min(MAX_GENERATED_OBJECTS, MAX_SCENE_OBJECTS)).map((o) => ({
     id: crypto.randomUUID(),
     asset: o.asset,
@@ -144,7 +119,7 @@ export async function generateScene(
       out.groundColor,
     ),
   );
-  if (!scene || scene.objects.length === 0) return { ok: false, reason: "invalid" };
+  if (!scene || scene.objects.length === 0) return null;
 
-  return { ok: true, scene, title: out.title.trim().slice(0, 60) || "AI space" };
+  return { scene, title: out.title.trim().slice(0, 60) || "AI space" };
 }
