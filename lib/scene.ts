@@ -99,9 +99,19 @@ export type SceneObject = {
   offsetY?: number;
 };
 
+export const SEASONS = ["spring", "summer", "autumn", "winter"] as const;
+export type Season = (typeof SEASONS)[number];
+
+export const WEATHERS = ["clear", "rain", "snow"] as const;
+export type Weather = (typeof WEATHERS)[number];
+
 export type EnvironmentSettings = {
   timeOfDay: number; // 0 = night, 0.5 = noon, 1 = night again
   windStrength: number; // 0..1
+  /** Recolors foliage and ground; unset = summer (the original look) */
+  season?: Season;
+  /** Falling rain or snow; unset = clear */
+  weather?: Weather;
   effects: {
     butterflies: boolean;
     clouds: boolean;
@@ -335,7 +345,13 @@ export function parseSceneData(raw: unknown): SceneData | null {
     version: 1,
     environment: {
       timeOfDay: num(env.timeOfDay, DEFAULT_ENVIRONMENT.timeOfDay, 0, 1),
-      windStrength: num(env.windStrength, DEFAULT_ENVIRONMENT.windStrength, 0, 1),
+      windStrength: num(env.windStrength, DEFAULT_ENVIRONMENT.windStrength, 0, 1.6),
+      season: (SEASONS as readonly unknown[]).includes(env.season)
+        ? env.season
+        : undefined,
+      weather: (WEATHERS as readonly unknown[]).includes(env.weather)
+        ? env.weather
+        : undefined,
       effects: {
         butterflies: flag(effects.butterflies, DEFAULT_ENVIRONMENT.effects.butterflies),
         clouds: flag(effects.clouds, DEFAULT_ENVIRONMENT.effects.clouds),

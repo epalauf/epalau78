@@ -1,6 +1,7 @@
 "use client";
 
-import type { SceneObject } from "@/lib/scene";
+import type { Season, SceneObject } from "@/lib/scene";
+import { seasonTint } from "@/lib/season";
 import { hashSeed } from "@/lib/random";
 import { userImagePublicUrl } from "@/lib/images";
 import AssetMesh from "./nature/AssetMesh";
@@ -11,16 +12,19 @@ export const ARTWORK_ASSETS = new Set(["frame", "easel"]);
 export default function AssetInstances({
   objects,
   windStrength,
+  season,
   onArtClick,
 }: Readonly<{
   objects: SceneObject[];
   windStrength: number;
+  season?: Season;
   onArtClick?: (id: string) => void;
 }>) {
   return (
     <>
       {objects.map((o, i) => {
         const clickable = onArtClick && ARTWORK_ASSETS.has(o.asset);
+        const seed = hashSeed(o.id);
         return (
           <group
             key={o.id}
@@ -51,7 +55,7 @@ export default function AssetInstances({
           >
             <AssetMesh
               asset={o.asset}
-              tint={o.tint}
+              tint={seasonTint(o.asset, o.tint, season, seed)}
               rotationY={o.rotationY}
               rotationX={o.rotationX}
               rotationZ={o.rotationZ}
@@ -59,7 +63,7 @@ export default function AssetInstances({
               windPhase={(i * 1.37) % (Math.PI * 2)}
               windStrength={windStrength}
               imageUrl={o.image ? userImagePublicUrl(o.image) : undefined}
-              seed={hashSeed(o.id)}
+              seed={seed}
               mounted={o.mounted}
               offsetX={o.offsetX}
               offsetY={o.offsetY}

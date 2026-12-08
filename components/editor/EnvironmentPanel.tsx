@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useEditorStore } from "@/stores/editorStore";
 import { useMediaQuery } from "@/lib/useIsTouch";
 import ColorPicker from "./ColorPicker";
+import { SEASONS, WEATHERS, type Season, type Weather } from "@/lib/scene";
 
 const GROUND_SWATCHES = [
   "#7cb56b",
@@ -17,6 +18,18 @@ const GROUND_SWATCHES = [
   "#4a4a52",
   "#1c1c20",
 ] as const;
+
+const SEASON_ICONS: Record<Season, string> = {
+  spring: "🌸",
+  summer: "☀️",
+  autumn: "🍂",
+  winter: "❄️",
+};
+const WEATHER_ICONS: Record<Weather, string> = {
+  clear: "🌤️",
+  rain: "🌧️",
+  snow: "🌨️",
+};
 
 const EFFECTS = ["butterflies", "clouds", "fireflies"] as const;
 const EFFECT_ICONS: Record<(typeof EFFECTS)[number], string> = {
@@ -85,6 +98,23 @@ export default function EnvironmentPanel() {
             />
           </label>
 
+          <ChoiceRow
+            label={t("season")}
+            options={SEASONS}
+            value={environment.season ?? "summer"}
+            icons={SEASON_ICONS}
+            names={(s) => t(`seasons.${s}`)}
+            onChange={(season) => setEnvironment({ season })}
+          />
+          <ChoiceRow
+            label={t("weather")}
+            options={WEATHERS}
+            value={environment.weather ?? "clear"}
+            icons={WEATHER_ICONS}
+            names={(w) => t(`weathers.${w}`)}
+            onChange={(weather) => setEnvironment({ weather })}
+          />
+
           <div className="flex flex-col gap-1.5">
             <span className="text-xs font-semibold uppercase tracking-wide text-fir-soft">
               {t("effects")}
@@ -123,6 +153,49 @@ export default function EnvironmentPanel() {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function ChoiceRow<T extends string>({
+  label,
+  options,
+  value,
+  icons,
+  names,
+  onChange,
+}: Readonly<{
+  label: string;
+  options: readonly T[];
+  value: T;
+  icons: Record<T, string>;
+  names: (option: T) => string;
+  onChange: (option: T) => void;
+}>) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span className="text-xs font-semibold uppercase tracking-wide text-fir-soft">
+        {label}
+      </span>
+      <div className="flex gap-1.5" role="radiogroup" aria-label={label}>
+        {options.map((option) => (
+          <button
+            key={option}
+            role="radio"
+            aria-checked={value === option}
+            onClick={() => onChange(option)}
+            title={names(option)}
+            aria-label={names(option)}
+            className={`seed-pill flex-1 px-1.5 py-1.5 text-base transition-all ${
+              value === option
+                ? "bg-moss/20 ring-1 ring-moss"
+                : "opacity-45 grayscale hover:opacity-75"
+            }`}
+          >
+            {icons[option]}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

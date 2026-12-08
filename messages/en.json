@@ -126,7 +126,20 @@
       "butterflies": "Butterflies",
       "clouds": "Clouds",
       "fireflies": "Fireflies",
-      "ground": "Ground"
+      "ground": "Ground",
+      "season": "Season",
+      "weather": "Weather",
+      "seasons": {
+        "spring": "Spring",
+        "summer": "Summer",
+        "autumn": "Autumn",
+        "winter": "Winter"
+      },
+      "weathers": {
+        "clear": "Clear",
+        "rain": "Rain",
+        "snow": "Snow"
+      }
     }
   },
   "gallery": {

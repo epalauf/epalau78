@@ -10,6 +10,7 @@ import type { SceneData, SceneObject } from "@/lib/scene";
 import { GROUND_RADIUS } from "@/lib/scene";
 import LivingEnvironment from "@/components/three/LivingEnvironment";
 import DioramaBase from "@/components/three/DioramaBase";
+import { seasonGround } from "@/lib/season";
 import { useIsTouch } from "@/lib/useIsTouch";
 import AssetInstances, {
   ARTWORK_ASSETS,
@@ -160,7 +161,9 @@ export default function SpaceViewer({
 
         <mesh rotation={[-Math.PI / 2, 0, 0]}>
           <circleGeometry args={[GROUND_RADIUS, 48]} />
-          <meshStandardMaterial color={scene.terrain.groundColor} />
+          <meshStandardMaterial
+            color={seasonGround(scene.terrain.groundColor, scene.environment.season)}
+          />
         </mesh>
         <DioramaBase
           radius={GROUND_RADIUS}
@@ -170,6 +173,7 @@ export default function SpaceViewer({
         <AssetInstances
           objects={scene.objects}
           windStrength={scene.environment.windStrength}
+          season={scene.environment.season}
           onArtClick={
             activeMode === "orbit" && !focused ? focusArtwork : undefined
           }

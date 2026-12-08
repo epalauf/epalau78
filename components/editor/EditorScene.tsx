@@ -4,8 +4,9 @@ import { useEffect, useMemo, useState } from "react";
 import { Canvas, useThree, type ThreeEvent } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import { useEditorStore } from "@/stores/editorStore";
-import { GROUND_RADIUS, snapFrameToWall, type SceneObject } from "@/lib/scene";
+import { GROUND_RADIUS, snapFrameToWall, type SceneObject, type Season } from "@/lib/scene";
 import { hashSeed } from "@/lib/random";
+import { seasonGround, seasonTint } from "@/lib/season";
 import { userImagePublicUrl } from "@/lib/images";
 import AssetMesh from "@/components/three/nature/AssetMesh";
 import LivingEnvironment from "@/components/three/LivingEnvironment";
@@ -24,7 +25,13 @@ function EditorObject({
   object,
   windStrength,
   phase,
-}: Readonly<{ object: SceneObject; windStrength: number; phase: number }>) {
+  season,
+}: Readonly<{
+  object: SceneObject;
+  windStrength: number;
+  phase: number;
+  season?: Season;
+}>) {
   const selectObject = useEditorStore((s) => s.selectObject);
   const setDraggingObject = useEditorStore((s) => s.setDraggingObject);
   const isSelected = useEditorStore((s) => s.selectedId === object.id);
@@ -50,7 +57,7 @@ function EditorObject({
       >
         <AssetMesh
           asset={object.asset}
-          tint={object.tint}
+          tint={seasonTint(object.asset, object.tint, season, hashSeed(object.id))}
           rotationY={object.rotationY}
           rotationX={object.rotationX}
           rotationZ={object.rotationZ}
@@ -77,6 +84,7 @@ function EditorObject({
 
 function Ground() {
   const groundColor = useEditorStore((s) => s.groundColor);
+  const season = useEditorStore((s) => s.environment.season);
   const placingAsset = useEditorStore((s) => s.placingAsset);
   const placeObject = useEditorStore((s) => s.placeObject);
   const selectObject = useEditorStore((s) => s.selectObject);
@@ -133,7 +141,7 @@ function Ground() {
         onPointerLeave={() => setHover(null)}
       >
         <circleGeometry args={[GROUND_RADIUS, 48]} />
-        <meshStandardMaterial color={groundColor} />
+        <meshStandardMaterial color={seasonGround(groundColor, season)} />
       </mesh>
       {placingAsset && hover && <PlacementGhost position={hover} />}
     </>
@@ -183,6 +191,7 @@ function DragReleaseGuard() {
 function SceneObjects() {
   const objects = useEditorStore((s) => s.objects);
   const windStrength = useEditorStore((s) => s.environment.windStrength);
+  const season = useEditorStore((s) => s.environment.season);
   const phases = useMemo(
     () => new Map(objects.map((o, i) => [o.id, (i * 1.37) % (Math.PI * 2)])),
     [objects],
@@ -195,6 +204,7 @@ function SceneObjects() {
           key={o.id}
           object={o}
           windStrength={windStrength}
+          season={season}
           phase={phases.get(o.id) ?? 0}
         />
       ))}

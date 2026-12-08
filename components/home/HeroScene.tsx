@@ -7,6 +7,7 @@ import HeroScenarios from "@/components/home/HeroScenarios";
 import LivingEnvironment from "@/components/three/LivingEnvironment";
 import AssetInstances from "@/components/three/AssetInstances";
 import DioramaBase from "@/components/three/DioramaBase";
+import { seasonGround } from "@/lib/season";
 import { GROUND_RADIUS, type SceneData } from "@/lib/scene";
 
 function CameraRig() {
@@ -34,13 +35,16 @@ function FeaturedSpace({ scene }: Readonly<{ scene: SceneData }>) {
 
       <mesh rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[GROUND_RADIUS, 48]} />
-        <meshStandardMaterial color={scene.terrain.groundColor} />
+        <meshStandardMaterial
+          color={seasonGround(scene.terrain.groundColor, scene.environment.season)}
+        />
       </mesh>
       <DioramaBase radius={GROUND_RADIUS} groundColor={scene.terrain.groundColor} />
 
       <AssetInstances
         objects={scene.objects}
         windStrength={scene.environment.windStrength}
+        season={scene.environment.season}
       />
     </>
   );

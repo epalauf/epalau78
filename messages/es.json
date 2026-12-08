@@ -126,7 +126,20 @@
       "butterflies": "Mariposas",
       "clouds": "Nubes",
       "fireflies": "Luciérnagas",
-      "ground": "Suelo"
+      "ground": "Suelo",
+      "season": "Estación",
+      "weather": "Clima",
+      "seasons": {
+        "spring": "Primavera",
+        "summer": "Verano",
+        "autumn": "Otoño",
+        "winter": "Invierno"
+      },
+      "weathers": {
+        "clear": "Despejado",
+        "rain": "Lluvia",
+        "snow": "Nieve"
+      }
     }
   },
   "gallery": {
