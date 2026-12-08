@@ -12,7 +12,7 @@ import {
 import { useEditorStore } from "@/stores/editorStore";
 import { useUser } from "@/lib/supabase/useUser";
 
-const ASSET_ICONS: Record<AssetId, string> = {
+export const ASSET_ICONS: Record<AssetId, string> = {
   pine: "🌲",
   broadleaf: "🌳",
   bush: "🌿",

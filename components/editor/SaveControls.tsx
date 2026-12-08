@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { useEditorStore } from "@/stores/editorStore";
@@ -8,6 +8,7 @@ import { useUser } from "@/lib/supabase/useUser";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { captureCanvasThumbnail } from "@/lib/thumbnail";
 import type { createClient } from "@/lib/supabase/client";
+import { SAVE_EVENT } from "./CommandPalette";
 
 async function uploadThumbnail(
   supabase: ReturnType<typeof createClient>,
@@ -87,6 +88,17 @@ export default function SaveControls() {
     setStatus(failed ? "error" : "saved");
     setTimeout(() => setStatus("idle"), 2500);
   }
+
+  // The command palette's "Save" dispatches SAVE_EVENT; always run the latest handler
+  const saveRef = useRef(handleSave);
+  useEffect(() => {
+    saveRef.current = handleSave;
+  });
+  useEffect(() => {
+    const onSave = () => saveRef.current();
+    window.addEventListener(SAVE_EVENT, onSave);
+    return () => window.removeEventListener(SAVE_EVENT, onSave);
+  }, []);
 
   const label =
     status === "saving"

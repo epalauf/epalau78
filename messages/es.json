@@ -140,6 +140,34 @@
         "rain": "Lluvia",
         "snow": "Nieve"
       }
+    },
+    "commands": {
+      "open": "Abrir paleta de comandos",
+      "hint": "Acciones rápidas",
+      "title": "Paleta de comandos",
+      "placeholder": "Escribe un comando — pino, invierno, lluvia, guardar…",
+      "empty": "No hay comandos que coincidan",
+      "place": "Colocar {asset}",
+      "removeSelected": "Eliminar objeto seleccionado",
+      "deselect": "Deseleccionar",
+      "turnOn": "Activar {effect}",
+      "turnOff": "Desactivar {effect}",
+      "save": "Guardar espacio",
+      "goExplore": "Ir a Explorar",
+      "goMySpaces": "Ir a Mis espacios",
+      "times": {
+        "dawn": "Amanecer",
+        "noon": "Mediodía",
+        "sunset": "Atardecer",
+        "night": "Noche"
+      },
+      "groups": {
+        "selection": "Selección",
+        "place": "Colocar",
+        "world": "Mundo",
+        "space": "Espacio",
+        "go": "Ir a"
+      }
     }
   },
   "gallery": {

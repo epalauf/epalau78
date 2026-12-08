@@ -11,6 +11,7 @@ import EditorScene from "./EditorScene";
 import AssetPalette from "./AssetPalette";
 import Inspector from "./Inspector";
 import SaveControls from "./SaveControls";
+import CommandPalette from "./CommandPalette";
 import EnvironmentPanel from "./EnvironmentPanel";
 import ImageLibraryModal from "./ImageLibraryModal";
 
@@ -66,7 +67,10 @@ export default function Editor() {
               🖼️ {t("title")}
             </button>
           </div>
-          <SaveControls />
+          <div className="flex flex-col items-end gap-2">
+            <SaveControls />
+            <CommandPalette />
+          </div>
         </div>
         <div className="flex flex-1 items-end justify-start gap-3 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:items-center">
           <AssetPalette />

@@ -140,6 +140,34 @@
         "rain": "Rain",
         "snow": "Snow"
       }
+    },
+    "commands": {
+      "open": "Open command palette",
+      "hint": "Quick actions",
+      "title": "Command palette",
+      "placeholder": "Type a command — pine, winter, rain, save…",
+      "empty": "No matching commands",
+      "place": "Place {asset}",
+      "removeSelected": "Remove selected object",
+      "deselect": "Deselect",
+      "turnOn": "Turn on {effect}",
+      "turnOff": "Turn off {effect}",
+      "save": "Save space",
+      "goExplore": "Go to Explore",
+      "goMySpaces": "Go to My spaces",
+      "times": {
+        "dawn": "Dawn",
+        "noon": "Noon",
+        "sunset": "Sunset",
+        "night": "Night"
+      },
+      "groups": {
+        "selection": "Selection",
+        "place": "Place",
+        "world": "World",
+        "space": "Space",
+        "go": "Go to"
+      }
     }
   },
   "gallery": {
