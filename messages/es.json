@@ -159,6 +159,10 @@
     "share": {
       "description": "Un espacio 3D vivo en Natura78.",
       "descriptionBy": "Un espacio 3D vivo de {author} en Natura78."
+    },
+    "live": {
+      "anonymous": "Un viajero",
+      "hereNow": "{count, plural, one {# viajero más aquí} other {# viajeros más aquí}}"
     }
   },
   "explore": {

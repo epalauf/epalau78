@@ -91,6 +91,7 @@ export default async function SpacePage({
 
   return (
     <SpaceViewer
+      spaceId={creation.id}
       scene={scene}
       title={creation.title}
       author={creation.author}

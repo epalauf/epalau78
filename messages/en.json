@@ -159,6 +159,10 @@
     "share": {
       "description": "A living 3D space on Natura78.",
       "descriptionBy": "A living 3D space by {author} on Natura78."
+    },
+    "live": {
+      "anonymous": "A wanderer",
+      "hereNow": "{count, plural, one {# other wanderer here} other {# other wanderers here}}"
     }
   },
   "explore": {

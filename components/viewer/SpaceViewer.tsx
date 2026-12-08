@@ -15,9 +15,13 @@ import AssetInstances, {
   ARTWORK_ASSETS,
 } from "@/components/three/AssetInstances";
 import WalkControls from "./WalkControls";
+import { LiveVisitors, PoseBroadcaster } from "./LiveVisitors";
+import { useSpacePresence } from "@/hooks/useSpacePresence";
 import { artworkViewpoint } from "./walk";
 
 type SpaceViewerProps = {
+  /** Creation id: the live-visitors room everyone in this space joins */
+  spaceId: string;
   scene: SceneData;
   title: string;
   author?: string;
@@ -90,6 +94,7 @@ function IntroFlight() {
 }
 
 export default function SpaceViewer({
+  spaceId,
   scene,
   title,
   author,
@@ -104,6 +109,8 @@ export default function SpaceViewer({
   // Walk mode needs pointer lock + keyboard — not available on touch devices
   const isTouch = useIsTouch();
   const activeMode: ViewMode = isTouch ? "orbit" : mode;
+
+  const { visitors, sendPose } = useSpacePresence(spaceId, t("live.anonymous"));
 
   const focusables = useMemo(
     () => scene.objects.filter((o) => ARTWORK_ASSETS.has(o.asset)),
@@ -195,10 +202,25 @@ export default function SpaceViewer({
         )}
 
         {focused && <FocusRig target={focused} />}
+
+        <LiveVisitors visitors={visitors} />
+        <PoseBroadcaster sendPose={sendPose} walking={walking} />
       </Canvas>
 
-      {social && !focused && !walkLocked && (
-        <div className="pointer-events-none absolute top-24 left-4 z-10">
+      {!focused && !walkLocked && (social || visitors.length > 0) && (
+        <div className="pointer-events-none absolute top-24 left-4 z-10 flex flex-col items-start gap-2">
+          {visitors.length > 0 && (
+            <p
+              className="seed-pill glass-leaf flex items-center gap-2 px-3.5 py-1.5 text-sm font-semibold text-fir"
+              aria-live="polite"
+            >
+              <span className="relative flex size-2.5" aria-hidden>
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-pollen opacity-75" />
+                <span className="relative inline-flex size-2.5 rounded-full bg-pollen" />
+              </span>
+              {t("live.hereNow", { count: visitors.length })}
+            </p>
+          )}
           {social}
         </div>
       )}
