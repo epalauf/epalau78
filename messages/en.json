@@ -180,6 +180,10 @@
     "confirmDelete": "Really delete?"
   },
   "common": {
-    "loading": "Growing…"
+    "loading": "Growing…",
+    "errorTitle": "Something went wrong",
+    "errorBody": "This page couldn't load. Try again, or head back home.",
+    "errorRetry": "Try again",
+    "errorHome": "Back home"
   }
 }

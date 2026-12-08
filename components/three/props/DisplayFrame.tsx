@@ -5,6 +5,7 @@ import { useFrame } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
 import { DoubleSide, type Group } from "three";
 import { makePlaceholderDataUrl } from "@/components/gallery/placeholderTexture";
+import ImageFallbackBoundary from "@/components/three/ImageFallbackBoundary";
 
 type DisplayFrameProps = {
   position?: [number, number, number];
@@ -111,9 +112,17 @@ export default function DisplayFrame({
         position={[offsetX, hangY, 0]}
         rotation={mounted ? [0, 0, 0] : [rotationX, 0, rotationZ]}
       >
-        <Suspense fallback={null}>
-          <Picture imageUrl={imageUrl} seed={seed} tint={tint} />
-        </Suspense>
+        <ImageFallbackBoundary
+          fallback={
+            <Suspense fallback={null}>
+              <Picture seed={seed} tint={tint} />
+            </Suspense>
+          }
+        >
+          <Suspense fallback={null}>
+            <Picture imageUrl={imageUrl} seed={seed} tint={tint} />
+          </Suspense>
+        </ImageFallbackBoundary>
       </group>
     </group>
   );

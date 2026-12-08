@@ -180,6 +180,10 @@
     "confirmDelete": "¿Eliminar de verdad?"
   },
   "common": {
-    "loading": "Creciendo…"
+    "loading": "Creciendo…",
+    "errorTitle": "Algo salió mal",
+    "errorBody": "No se pudo cargar esta página. Inténtalo de nuevo o vuelve al inicio.",
+    "errorRetry": "Reintentar",
+    "errorHome": "Volver al inicio"
   }
 }

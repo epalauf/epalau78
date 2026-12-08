@@ -254,59 +254,95 @@ export function snapFrameToWall(
   return best;
 }
 
-/** Parses stored scene JSON defensively; returns null when unusable. */
+/** Matches the `creations_scene_size` check in the database. */
+export const MAX_SCENE_OBJECTS = 2000;
+
+const HEX_COLOR = /^#[0-9a-f]{6}$/i;
+
+function num(v: unknown, fallback: number, min = -Infinity, max = Infinity): number {
+  return typeof v === "number" && Number.isFinite(v)
+    ? Math.min(max, Math.max(min, v))
+    : fallback;
+}
+
+function optNum(v: unknown, min = -Infinity, max = Infinity): number | undefined {
+  return typeof v === "number" && Number.isFinite(v)
+    ? Math.min(max, Math.max(min, v))
+    : undefined;
+}
+
+function color(v: unknown, fallback: string): string {
+  return typeof v === "string" && HEX_COLOR.test(v) ? v : fallback;
+}
+
+/**
+ * Parses stored scene JSON defensively; returns null when unusable.
+ * Scenes come from other users, so every field is type-checked and clamped
+ * and unknown fields are dropped.
+ */
 export function parseSceneData(raw: unknown): SceneData | null {
   if (!raw || typeof raw !== "object") return null;
   const data = raw as Partial<SceneData>;
   if (!Array.isArray(data.objects)) return null;
+  const env = (data.environment ?? {}) as Partial<EnvironmentSettings>;
+  const effects = (env.effects ?? {}) as Partial<EnvironmentSettings["effects"]>;
+  const flag = (v: unknown, fallback: boolean) =>
+    typeof v === "boolean" ? v : fallback;
+
+  const objects: SceneObject[] = [];
+  const bound = GROUND_RADIUS * 2;
+  for (const entry of data.objects.slice(0, MAX_SCENE_OBJECTS)) {
+    const o = entry as Partial<SceneObject> | null;
+    if (
+      !o ||
+      typeof o !== "object" ||
+      typeof o.id !== "string" ||
+      !(ASSET_IDS as readonly string[]).includes(o.asset as string) ||
+      !Array.isArray(o.position) ||
+      o.position.length !== 3
+    ) {
+      continue;
+    }
+    const asset = o.asset as AssetId;
+    const defaults = ASSET_DEFAULTS[asset];
+    objects.push({
+      id: o.id.slice(0, 64),
+      asset,
+      position: [
+        num(o.position[0], 0, -bound, bound),
+        num(o.position[1], 0, 0, 20),
+        num(o.position[2], 0, -bound, bound),
+      ],
+      rotationY: num(o.rotationY, 0),
+      rotationX: optNum(o.rotationX),
+      rotationZ: optNum(o.rotationZ),
+      scale: num(o.scale, defaults.scale, 0.1, 10),
+      tint: color(o.tint, defaults.tint),
+      detail: optNum(o.detail, 0, 1),
+      image: typeof o.image === "string" ? o.image.slice(0, 256) : undefined,
+      title: typeof o.title === "string" ? o.title.slice(0, 120) : undefined,
+      description:
+        typeof o.description === "string"
+          ? o.description.slice(0, 600)
+          : undefined,
+      mounted: o.mounted === true ? true : undefined,
+      offsetX: optNum(o.offsetX, -3, 3),
+      offsetY: optNum(o.offsetY, -3, 3),
+    });
+  }
+
   return {
     version: 1,
     environment: {
-      ...DEFAULT_ENVIRONMENT,
-      ...data.environment,
+      timeOfDay: num(env.timeOfDay, DEFAULT_ENVIRONMENT.timeOfDay, 0, 1),
+      windStrength: num(env.windStrength, DEFAULT_ENVIRONMENT.windStrength, 0, 1),
       effects: {
-        ...DEFAULT_ENVIRONMENT.effects,
-        ...data.environment?.effects,
+        butterflies: flag(effects.butterflies, DEFAULT_ENVIRONMENT.effects.butterflies),
+        clouds: flag(effects.clouds, DEFAULT_ENVIRONMENT.effects.clouds),
+        fireflies: flag(effects.fireflies, DEFAULT_ENVIRONMENT.effects.fireflies),
       },
     },
-    terrain: { groundColor: data.terrain?.groundColor ?? DEFAULT_GROUND_COLOR },
-    objects: data.objects
-      .filter(
-        (o): o is SceneObject =>
-          Boolean(o) &&
-          typeof o.id === "string" &&
-          (ASSET_IDS as readonly string[]).includes(o.asset) &&
-          Array.isArray(o.position) &&
-          o.position.length === 3,
-      )
-      .map((o) => ({
-        ...o,
-        position: [
-          o.position[0],
-          Math.max(0, Math.min(20, o.position[1] ?? 0)),
-          o.position[2],
-        ] as [number, number, number],
-        detail:
-          typeof o.detail === "number"
-            ? Math.max(0, Math.min(1, o.detail))
-            : undefined,
-        image: typeof o.image === "string" ? o.image : undefined,
-        rotationX: typeof o.rotationX === "number" ? o.rotationX : undefined,
-        rotationZ: typeof o.rotationZ === "number" ? o.rotationZ : undefined,
-        title: typeof o.title === "string" ? o.title.slice(0, 120) : undefined,
-        description:
-          typeof o.description === "string"
-            ? o.description.slice(0, 600)
-            : undefined,
-        mounted: o.mounted === true ? true : undefined,
-        offsetX:
-          typeof o.offsetX === "number"
-            ? Math.max(-3, Math.min(3, o.offsetX))
-            : undefined,
-        offsetY:
-          typeof o.offsetY === "number"
-            ? Math.max(-3, Math.min(3, o.offsetY))
-            : undefined,
-      })),
+    terrain: { groundColor: color(data.terrain?.groundColor, DEFAULT_GROUND_COLOR) },
+    objects,
   };
 }

@@ -5,6 +5,7 @@ import {
   DEFAULT_GROUND_COLOR,
   FLOATING_ASSETS,
   FLOAT_DEFAULT_Y,
+  MAX_SCENE_OBJECTS,
   createSceneData,
   snapFrameToWall,
   type AssetId,
@@ -69,7 +70,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
 
   placeObject: (position) => {
     const asset = get().placingAsset;
-    if (!asset) return;
+    if (!asset || get().objects.length >= MAX_SCENE_OBJECTS) return;
     const defaults = ASSET_DEFAULTS[asset];
     const image = get().placingImage;
     // Frames dropped next to a wall hang themselves on it

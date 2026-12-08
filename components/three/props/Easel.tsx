@@ -3,6 +3,7 @@
 import { Suspense, useMemo } from "react";
 import { useTexture } from "@react-three/drei";
 import { makePlaceholderDataUrl } from "@/components/gallery/placeholderTexture";
+import ImageFallbackBoundary from "@/components/three/ImageFallbackBoundary";
 
 type EaselProps = {
   position?: [number, number, number];
@@ -57,9 +58,17 @@ export default function Easel({
           <boxGeometry args={[1.02, 0.82, 0.03]} />
           <meshStandardMaterial color="#f6f3ea" />
         </mesh>
-        <Suspense fallback={null}>
-          <EaselCanvas imageUrl={imageUrl} seed={seed} />
-        </Suspense>
+        <ImageFallbackBoundary
+          fallback={
+            <Suspense fallback={null}>
+              <EaselCanvas seed={seed} />
+            </Suspense>
+          }
+        >
+          <Suspense fallback={null}>
+            <EaselCanvas imageUrl={imageUrl} seed={seed} />
+          </Suspense>
+        </ImageFallbackBoundary>
       </group>
     </group>
   );
