@@ -57,3 +57,12 @@ h4 {
     scroll-behavior: auto !important;
   }
 }
+
+@keyframes tour-progress {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}

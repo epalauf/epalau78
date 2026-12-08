@@ -60,6 +60,7 @@ function FocusRig({ target }: Readonly<{ target: SceneObject }>) {
 }
 
 const VIEW_START = new Vector3(34, 24, 44);
+const TOUR_DWELL_MS = 9000;
 const VIEW_HOME = new Vector3(12, 8, 16);
 const INTRO_SECONDS = 3.2;
 
@@ -109,6 +110,8 @@ export default function SpaceViewer({
   const [focusId, setFocusId] = useState<string | null>(null);
   const [nearId, setNearId] = useState<string | null>(null);
   const [walkLocked, setWalkLocked] = useState(false);
+  /** Guided tour through the artworks: current stop and autoplay */
+  const [tour, setTour] = useState<{ index: number; playing: boolean } | null>(null);
   const orbitRef = useRef<OrbitControlsImpl | null>(null);
   // Walk mode needs pointer lock + keyboard — not available on touch devices
   const isTouch = useIsTouch();
@@ -130,7 +133,26 @@ export default function SpaceViewer({
     setFocusId(id);
   }
 
+  function goToStop(index: number, playing: boolean) {
+    const stop = focusables[index];
+    if (!stop) return;
+    if (activeMode === "walk") setMode("orbit");
+    setTour({ index, playing });
+    focusArtwork(stop.id);
+  }
+
+  function nextStop() {
+    if (!tour) return;
+    if (tour.index + 1 < focusables.length) goToStop(tour.index + 1, tour.playing);
+    else setTour({ ...tour, playing: false });
+  }
+
+  function prevStop() {
+    if (tour && tour.index > 0) goToStop(tour.index - 1, tour.playing);
+  }
+
   function leaveFocus() {
+    setTour(null);
     if (focused && orbitRef.current) {
       // Keep orbiting around the piece we were just admiring
       const pose = artworkViewpoint(focused);
@@ -139,16 +161,26 @@ export default function SpaceViewer({
     setFocusId(null);
   }
 
-  // Esc leaves focus mode
+  // Autoplay: linger on each piece, then move on; stop at the last one
+  useEffect(() => {
+    if (!tour?.playing) return;
+    const timer = setTimeout(nextStop, TOUR_DWELL_MS);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tour]);
+
+  // Esc leaves focus mode; arrows step through the tour
   useEffect(() => {
     if (!focusId) return;
     function onKeyDown(e: KeyboardEvent) {
       if (e.code === "Escape") leaveFocus();
+      if (e.code === "ArrowRight") nextStop();
+      if (e.code === "ArrowLeft") prevStop();
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [focusId]);
+  }, [focusId, tour]);
 
   const walking = activeMode === "walk" && !focused;
 
@@ -232,9 +264,18 @@ export default function SpaceViewer({
         </div>
       )}
 
-      {/* Mode toggle */}
-      {!focused && !isTouch && (
+      {/* Tour + mode toggle */}
+      {!focused && !walkLocked && (
         <div className="absolute right-4 bottom-6 flex flex-col items-end gap-2">
+          {focusables.length >= 2 && (
+            <button
+              onClick={() => goToStop(0, true)}
+              className="seed-pill bg-pollen px-4 py-2 text-sm font-semibold text-fir shadow-lg transition-transform hover:scale-105"
+            >
+              🖼️ {t("tour.start", { count: focusables.length })}
+            </button>
+          )}
+          {!isTouch && (
           <button
             onClick={() => {
               if (document.pointerLockElement) document.exitPointerLock();
@@ -245,6 +286,7 @@ export default function SpaceViewer({
           >
             {activeMode === "orbit" ? <>🚶 {t("walk")}</> : <>🌀 {t("orbit")}</>}
           </button>
+          )}
         </div>
       )}
 
@@ -285,12 +327,60 @@ export default function SpaceViewer({
             {author && (
               <p className="mt-1.5 text-xs text-fir-soft">— {author}</p>
             )}
-            <button
-              onClick={leaveFocus}
-              className="seed-pill mt-3 bg-moss px-5 py-2 text-sm font-semibold text-mist transition-transform hover:scale-105"
-            >
-              {t("closeFocus")}
-            </button>
+            {tour ? (
+              <div className="mt-3 flex flex-col items-center gap-2">
+                <div className="flex items-center gap-1.5">
+                  <button
+                    onClick={prevStop}
+                    disabled={tour.index === 0}
+                    aria-label={t("tour.previous")}
+                    className="seed-pill bg-white/70 px-3 py-2 text-sm font-semibold text-fir transition-transform hover:scale-105 disabled:opacity-40"
+                  >
+                    ‹
+                  </button>
+                  <button
+                    onClick={() => setTour({ ...tour, playing: !tour.playing })}
+                    aria-label={tour.playing ? t("tour.pause") : t("tour.play")}
+                    className="seed-pill bg-white/70 px-3 py-2 text-sm font-semibold text-fir transition-transform hover:scale-105"
+                  >
+                    {tour.playing ? "❚❚" : "▶"}
+                  </button>
+                  <span className="px-2 text-sm font-semibold text-fir tabular-nums">
+                    {tour.index + 1} / {focusables.length}
+                  </span>
+                  <button
+                    onClick={nextStop}
+                    disabled={tour.index + 1 >= focusables.length}
+                    aria-label={t("tour.next")}
+                    className="seed-pill bg-moss px-4 py-2 text-sm font-semibold text-mist transition-transform hover:scale-105 disabled:opacity-40"
+                  >
+                    ›
+                  </button>
+                </div>
+                {tour.playing && (
+                  <div className="h-1 w-40 overflow-hidden rounded-full bg-fir/10" aria-hidden>
+                    <div
+                      key={tour.index}
+                      className="h-full rounded-full bg-moss"
+                      style={{ animation: `tour-progress ${TOUR_DWELL_MS}ms linear forwards` }}
+                    />
+                  </div>
+                )}
+                <button
+                  onClick={leaveFocus}
+                  className="text-xs font-semibold text-fir-soft underline hover:text-fir"
+                >
+                  {t("tour.end")}
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={leaveFocus}
+                className="seed-pill mt-3 bg-moss px-5 py-2 text-sm font-semibold text-mist transition-transform hover:scale-105"
+              >
+                {t("closeFocus")}
+              </button>
+            )}
           </div>
         ) : (
           !walkLocked && (

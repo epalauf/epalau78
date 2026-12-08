@@ -180,6 +180,14 @@
     "live": {
       "anonymous": "A wanderer",
       "hereNow": "{count, plural, one {# other wanderer here} other {# other wanderers here}}"
+    },
+    "tour": {
+      "start": "Guided tour · {count} pieces",
+      "previous": "Previous piece",
+      "next": "Next piece",
+      "play": "Play tour",
+      "pause": "Pause tour",
+      "end": "End tour"
     }
   },
   "explore": {

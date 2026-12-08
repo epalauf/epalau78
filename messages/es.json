@@ -180,6 +180,14 @@
     "live": {
       "anonymous": "Un viajero",
       "hereNow": "{count, plural, one {# viajero más aquí} other {# viajeros más aquí}}"
+    },
+    "tour": {
+      "start": "Visita guiada · {count} obras",
+      "previous": "Obra anterior",
+      "next": "Obra siguiente",
+      "play": "Reproducir visita",
+      "pause": "Pausar visita",
+      "end": "Terminar visita"
     }
   },
   "explore": {
