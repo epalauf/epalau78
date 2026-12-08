@@ -43,9 +43,15 @@ function overLimit(userId: string): boolean {
 }
 
 /** Calls the AI provider; any failure returns null so we fall back to the recipe. */
-async function tryAi(provider: "gemini" | "claude", prompt: string): Promise<SceneResult | null> {
+async function tryAi(
+  provider: "gemini" | "claude",
+  prompt: string,
+  locale: string,
+): Promise<SceneResult | null> {
   try {
-    return provider === "gemini" ? await generateWithGemini(prompt) : await generateWithClaude(prompt);
+    return provider === "gemini"
+      ? await generateWithGemini(prompt, locale)
+      : await generateWithClaude(prompt, locale);
   } catch (error) {
     // Log server-side only; the browser never sees provider details
     if (error instanceof GeminiError) {
@@ -65,8 +71,9 @@ async function tryAi(provider: "gemini" | "claude", prompt: string): Promise<Sce
 
 export async function POST(request: Request) {
   let prompt: unknown;
+  let locale: unknown;
   try {
-    ({ prompt } = await request.json());
+    ({ prompt, locale } = await request.json());
   } catch {
     return Response.json({ error: "bad_request" }, { status: 400 });
   }
@@ -74,6 +81,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "bad_request" }, { status: 400 });
   }
   const text = prompt.trim().slice(0, MAX_PROMPT_CHARS);
+  const lang = locale === "es" ? "es" : "en";
 
   const provider = aiProvider();
   let result: SceneResult | null = null;
@@ -89,7 +97,7 @@ export async function POST(request: Request) {
     } else if (overLimit(user.id)) {
       notice = "ai_limit";
     } else {
-      result = await tryAi(provider, text);
+      result = await tryAi(provider, text, lang);
       if (result) source = provider;
       else notice = "ai_unavailable";
     }

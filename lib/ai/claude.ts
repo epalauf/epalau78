@@ -9,7 +9,7 @@ import { GeneratedScene, SYSTEM_PROMPT, toSceneResult, type SceneResult } from "
  * server-side fallback retries on another model if the request is declined.
  * Throws Anthropic.* errors; returns null for refusals or unusable output.
  */
-export async function generateWithClaude(prompt: string): Promise<SceneResult | null> {
+export async function generateWithClaude(prompt: string, locale: string): Promise<SceneResult | null> {
   const client = new Anthropic();
   const response = await client.beta.messages.parse({
     model: "claude-opus-5-5",
@@ -22,7 +22,7 @@ export async function generateWithClaude(prompt: string): Promise<SceneResult | 
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",
     system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
-    messages: [{ role: "user", content: prompt }],
+    messages: [{ role: "user", content: `${prompt}\n\n(Interface language: ${locale})` }],
   });
 
   if (response.stop_reason === "refusal" || response.stop_reason === "max_tokens") return null;

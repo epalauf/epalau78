@@ -5,6 +5,8 @@ import { GeneratedScene, SYSTEM_PROMPT, toSceneResult, type SceneResult } from "
 
 /**
  * Gemini provider via Google's Interactions API (free tier available).
+ * Free-tier models are frequently overloaded (HTTP 503); callers fall back
+ * to the recipe generator, so failures here are expected and harmless.
  * Note: on Google's free tier, prompts may be used to improve their products.
  *
  * Docs: https://aistudio.google.com/docs/structured-output
@@ -12,8 +14,16 @@ import { GeneratedScene, SYSTEM_PROMPT, toSceneResult, type SceneResult } from "
  */
 const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions";
 const API_REVISION = "2026-05-20";
-const DEFAULT_MODEL = "gemini-4-hydrogen";
-const TIMEOUT_MS = 60_000;
+/**
+ * Free-tier models. Flash-Lite answers in ~11 s (and says "busy" in ~4 s);
+ * Hydrogen gives richer worlds but takes 20-70 s and is often overloaded,
+ * so it's the second choice. Override with GEMINI_MODEL / GEMINI_FALLBACK_MODEL.
+ */
+const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+/** Tried once when the main model is overloaded (503) or out of quota (429). */
+const DEFAULT_FALLBACK_MODEL = "gemini-4-hydrogen";
+/** Kept short so a busy free tier falls back to the recipe in under a minute. */
+const TIMEOUT_MS = { primary: 25_000, fallback: 30_000 };
 
 /** Errors the route maps to user-facing messages. */
 export class GeminiError extends Error {
@@ -47,10 +57,30 @@ function outputText(body: InteractionResponse): string {
     .join("");
 }
 
-export async function generateWithGemini(prompt: string): Promise<SceneResult | null> {
+export async function generateWithGemini(prompt: string, locale: string): Promise<SceneResult | null> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new GeminiError("auth", "GEMINI_API_KEY is not set");
+  const primary = process.env.GEMINI_MODEL || DEFAULT_MODEL;
+  const fallback = process.env.GEMINI_FALLBACK_MODEL || DEFAULT_FALLBACK_MODEL;
+  try {
+    return await callModel(key, primary, prompt, locale, TIMEOUT_MS.primary);
+  } catch (error) {
+    // Free tiers get busy: give the lighter model one chance before the recipe
+    const retryable =
+      error instanceof GeminiError && (error.kind === "quota" || error.kind === "unavailable");
+    if (!retryable || fallback === primary) throw error;
+    console.warn(`[generate-scene] ${primary} ${error.kind}, trying ${fallback}`);
+    return await callModel(key, fallback, prompt, locale, TIMEOUT_MS.fallback);
+  }
+}
 
+async function callModel(
+  key: string,
+  model: string,
+  prompt: string,
+  locale: string,
+  timeoutMs: number,
+): Promise<SceneResult | null> {
   let res: Response;
   try {
     res = await fetch(ENDPOINT, {
@@ -62,9 +92,9 @@ export async function generateWithGemini(prompt: string): Promise<SceneResult | 
         "Api-Revision": API_REVISION,
       },
       body: JSON.stringify({
-        model: process.env.GEMINI_MODEL || DEFAULT_MODEL,
+        model,
         system_instruction: SYSTEM_PROMPT,
-        input: prompt,
+        input: `${prompt}\n\n(Interface language: ${locale})`,
         response_format: {
           type: "text",
           mime_type: "application/json",
@@ -74,7 +104,7 @@ export async function generateWithGemini(prompt: string): Promise<SceneResult | 
         // Don't keep the interaction server-side; it's a one-shot request
         store: false,
       }),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (error) {
     throw new GeminiError("unavailable", `request failed: ${String(error)}`);

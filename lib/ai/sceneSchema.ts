@@ -65,8 +65,9 @@ THE WORLD
 ASSETS (asset id: what it is)
 - pine: conifer tree, tall. broadleaf: round leafy tree. bush: low shrub. rock: boulder.
 - flower: small flower cluster. mushroom: little mushroom. pond: small round pond (keep 3+ units from other objects).
-- building: small house/building. streetlamp: lamp post. bench: park bench.
-- tripod: camera on a tripod. pedestal: sculpture on a pedestal.
+- building: a TALL multi-story city building (apartment/office tower with lit windows). Only for towns, cities and streets; never in gardens, parks or wild nature.
+- streetlamp: lamp post with a warm light (also works as a garden lantern). bench: wooden bench.
+- tripod: camera on a tripod. pedestal: small sculpture on a pedestal (garden or gallery ornament).
 - wall: straight wall segment (~4 wide). doorway: wall segment with an opening.
 - cloud: floating cloud (height 6-12). island: small floating islet (height 3-8). birds: a flock (height 4-10).
 
@@ -79,7 +80,7 @@ GOOD WORLDS
 - Match mood to the request: time of day, wind, season, weather, and the life effects (butterflies by day, fireflies at dusk/night, clouds).
 - groundColor: a natural ground tone (greens, ochres, sand, snow white, dark soil) that fits the request.
 
-Write the title in the same language as the user's request.`;
+Write the title in the same language as the user's request. If the request's language is unclear, use the interface language given with the request.`;
 
 export type GeneratedSceneOutput = z.infer<typeof GeneratedScene>;
 

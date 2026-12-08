@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEditorStore } from "@/stores/editorStore";
 import type { SceneData } from "@/lib/scene";
@@ -20,6 +20,7 @@ type Notice = "sign_in_for_ai" | "ai_limit" | "ai_unavailable";
  */
 export default function AiScenePanel() {
   const t = useTranslations("editor.ai");
+  const locale = useLocale();
   const [open, setOpen] = useState(false);
   const [prompt, setPrompt] = useState("");
   const [busy, setBusy] = useState(false);
@@ -50,7 +51,7 @@ export default function AiScenePanel() {
       const res = await fetch("/api/generate-scene", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ prompt: text }),
+        body: JSON.stringify({ prompt: text, locale }),
       });
       const body = (await res.json().catch(() => ({}))) as {
         scene?: SceneData;
